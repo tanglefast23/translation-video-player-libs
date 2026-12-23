@@ -1,0 +1,8 @@
+uchardet 0.0.8
+Licence: MPL 1.1, GPL 2 or LGPL 2.1 or later; used here under LGPL 2.1 or later
+
+The original code is Mozilla Universal charset detector code. The initial developer of the original code is Netscape Communications Corporation.
+Portions created by the initial developer are copyright (C) 1998, 2001, 2005.
+Other contributors: BYVoid, Jehan, Shy Shalom, Kohei Taketa, Simon Montagu, Shoshannah Forbes.
+
+The full LGPL 2.1 text is in LGPL-2.1.txt.

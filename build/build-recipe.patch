@@ -1,0 +1,302 @@
+diff --git a/Sources/BuildScripts/XCFrameworkBuild/base.swift b/Sources/BuildScripts/XCFrameworkBuild/base.swift
+index 3e56ee0..34adffa 100644
+--- a/Sources/BuildScripts/XCFrameworkBuild/base.swift
++++ b/Sources/BuildScripts/XCFrameworkBuild/base.swift
+@@ -2,18 +2,8 @@ import Foundation
+ 
+ enum Build {
+     static func performCommand(_ options: ArgumentOptions) throws {
+-        if Utility.shell("which brew") == nil {
+-            print("""
+-            You need to run the script first
+-            /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+-            """)
+-            return
+-        }
+-        if Utility.shell("which pkg-config") == nil {
+-            Utility.shell("brew install pkg-config")
+-        }
+-        if Utility.shell("which wget") == nil {
+-            Utility.shell("brew install wget")
++        for tool in ["pkg-config", "meson", "ninja"] where Utility.shell("which \(tool)") == nil {
++            throw NSError(domain: "missing build tool: \(tool)", code: 1)
+         }
+         let path = URL.currentDirectory + "dist"
+         if !FileManager.default.fileExists(atPath: path.path) {
+@@ -91,7 +81,8 @@ class ArgumentOptions {
+ }
+ 
+ class BaseBuild {
+-    static let defaultPath = "/Library/Frameworks/Python.framework/Versions/Current/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
++    // Pinned tool folder only, so nothing from Homebrew can leak into the binaries.
++    static let defaultPath = ProcessInfo.processInfo.environment["LGPL_TOOL_PATH"]! + ":/usr/bin:/bin:/usr/sbin:/sbin"
+     static var platforms = PlatformType.allCases
+     static var options = ArgumentOptions()
+     static let splitPlatformGroups = [
+@@ -122,6 +113,11 @@ class BaseBuild {
+             try! Utility.launch(path: "/usr/bin/git", arguments: ["-c", "advice.detachedHead=false", "clone", "--recursive", "--depth", "1", "--branch", library.version, library.url, directoryURL.path])
+         }
+ 
++        let head = try Utility.launch(path: "/usr/bin/git", arguments: ["rev-parse", "HEAD"], isOutput: true, currentDirectoryURL: directoryURL)
++        guard let pinned = library.pinnedCommit, head == pinned else {
++            throw NSError(domain: "\(library.rawValue): source commit \(head) is not the pinned commit", code: 1)
++        }
++
+         // apply patch
+         let patch = URL.currentDirectory + "../Sources/BuildScripts/patch/\(library.rawValue)"
+         if FileManager.default.fileExists(atPath: patch.path) {
+@@ -152,7 +148,6 @@ class BaseBuild {
+ 
+     func afterBuild() throws {
+         try verifyMinVersions()
+-        try generatePackageManagerFile()
+     }
+ 
+     private func verifyMinVersions() throws {
+@@ -242,7 +237,7 @@ class BaseBuild {
+             let meson = Utility.shell("which meson", isOutput: true)!
+             try Utility.launch(path: meson, arguments: ["setup", buildURL.path, "--cross-file=\(crossFile.path)"] + arguments(platform: platform, arch: arch), currentDirectoryURL: directoryURL, environment: environ)
+             try Utility.launch(path: meson, arguments: ["compile", "--clean"], currentDirectoryURL: buildURL, environment: environ)
+-            try Utility.launch(path: meson, arguments: ["compile", "--verbose"], currentDirectoryURL: buildURL, environment: environ)
++            try Utility.launch(path: meson, arguments: ["compile", "--verbose", "-j", "8"], currentDirectoryURL: buildURL, environment: environ)
+             try Utility.launch(path: meson, arguments: ["install"], currentDirectoryURL: buildURL, environment: environ)
+         } else if FileManager.default.fileExists(atPath: (directoryURL + wafPath()).path) {
+             let waf = (directoryURL + wafPath()).path
+@@ -319,7 +314,7 @@ class BaseBuild {
+         let cFlags = cFlags(platform: platform, arch: arch).joined(separator: " ")
+         let ldFlags = ldFlags(platform: platform, arch: arch).joined(separator: " ")
+         let pkgConfigPath = platform.pkgConfigPath(arch: arch)
+-        let pkgConfigPathDefault = Utility.shell("pkg-config --variable pc_path pkg-config", isOutput: true)!
++        let pkgConfigPathDefault = ProcessInfo.processInfo.environment["LGPL_SYSTEM_PC_DIR"]!
+         return [
+             "LC_CTYPE": "C",
+             "CC": "/usr/bin/clang",
+@@ -970,9 +965,8 @@ class ZipBaseBuild : BaseBuild {
+         }
+         try! FileManager.default.createDirectory(atPath: directoryURL.path, withIntermediateDirectories: true, attributes: nil)
+ 
+-        if !FileManager.default.fileExists(atPath: outputFile.path) {
+-            try! Utility.launch(path: "wget", arguments: ["-O", outputFileName, library.url], currentDirectoryURL: directoryURL)
+-            try! Utility.launch(path: "/usr/bin/unzip", arguments: ["-o",outputFileName], currentDirectoryURL: directoryURL)
++        guard FileManager.default.fileExists(atPath: outputFile.path) else {
++            throw NSError(domain: "\(library.rawValue): verified archive is missing", code: 1)
+         }
+     }
+ 
+diff --git a/Sources/BuildScripts/XCFrameworkBuild/main.swift b/Sources/BuildScripts/XCFrameworkBuild/main.swift
+index e5f872c..e09fa47 100644
+--- a/Sources/BuildScripts/XCFrameworkBuild/main.swift
++++ b/Sources/BuildScripts/XCFrameworkBuild/main.swift
+@@ -4,12 +4,6 @@ do {
+     let options = try ArgumentOptions.parse(CommandLine.arguments)
+     try Build.performCommand(options)
+ 
+-    // SSL
+-    try BuildOpenSSL().buildALL()
+-    try BuildGmp().buildALL()
+-    try BuildNettle().buildALL()
+-    try BuildGnutls().buildALL()
+-
+     // libass
+     try BuildUnibreak().buildALL()
+     try BuildFreetype().buildALL()
+@@ -17,9 +11,6 @@ do {
+     try BuildHarfbuzz().buildALL()
+     try BuildASS().buildALL()
+ 
+-    // libsmbclient
+-    try BuildSmbclient().buildALL()
+-
+     // libbluray
+     try BuildBluray().buildALL()
+     
+@@ -50,7 +41,7 @@ enum Library: String, CaseIterable {
+         case .libmpv:
+             return "v0.41.0"
+         case .FFmpeg:
+-            return "n8.1.2"
++            return "n8.1.4"
+         case .openssl:
+             return "3.3.5"
+         case .gnutls:
+@@ -94,6 +85,15 @@ enum Library: String, CaseIterable {
+         }
+     }
+ 
++    // Exact commits behind the two source tags.
++    var pinnedCommit: String? {
++        switch self {
++        case .libmpv: return "41f6a645068483470267271e1d09966ca3b9f413"
++        case .FFmpeg: return "b591b1fc0f69af869a2462963b96ef8aeeb456b6"
++        default: return nil
++        }
++    }
++
+     var url: String {
+         switch self {
+         case .libmpv:
+@@ -376,7 +376,7 @@ private class BuildMPV: BaseBuild {
+         if BaseBuild.options.enableGPL {
+             return [.gmp, .libsmbclient]
+         } else {
+-            return [.gmp]
++            return []
+         }
+     }
+ 
+@@ -408,9 +408,7 @@ private class BuildMPV: BaseBuild {
+         } else {
+             array.append("-Dlibbluray=disabled")
+         }
+-        if !(platform == .macos && arch.executable) {
+-            array.append("-Dcplayer=false")
+-        }
++        array.append("-Dcplayer=false")
+         if platform == .macos {
+             array.append("-Dswift-flags=-sdk \(platform.isysroot) -target \(platform.deploymentTarget(arch))")
+             array.append("-Dcocoa=enabled")
+@@ -452,29 +450,16 @@ private class BuildFFMPEG: BaseBuild {
+     override func beforeBuild() throws {
+         try super.beforeBuild()
+ 
+-        if Utility.shell("which nasm") == nil {
+-            Utility.shell("brew install nasm")
+-        }
+-        if Utility.shell("which sdl2-config") == nil {
+-            Utility.shell("brew install sdl2")
+-        }
+-
+         let lldbFile = URL.currentDirectory + "LLDBInitFile"
+         try? FileManager.default.removeItem(at: lldbFile)
+         FileManager.default.createFile(atPath: lldbFile.path, contents: nil, attributes: nil)
+-        let path = directoryURL + "libavcodec/videotoolbox.c"
+-        if let data = FileManager.default.contents(atPath: path.path), var str = String(data: data, encoding: .utf8) {
+-            str = str.replacingOccurrences(of: "kCVPixelBufferOpenGLESCompatibilityKey", with: "kCVPixelBufferMetalCompatibilityKey")
+-            str = str.replacingOccurrences(of: "kCVPixelBufferIOSurfaceOpenGLTextureCompatibilityKey", with: "kCVPixelBufferMetalCompatibilityKey")
+-            try? str.write(toFile: path.path, atomically: true, encoding: .utf8)
+-        }
+     }
+ 
+     override func flagsDependencelibrarys() -> [Library] {
+         if BaseBuild.options.enableGPL {
+             return [.gmp, .nettle, .gnutls, .libsmbclient]
+         } else {
+-            return [.gmp, .nettle, .gnutls]
++            return []
+         }
+     }
+ 
+@@ -538,29 +523,6 @@ private class BuildFFMPEG: BaseBuild {
+             str.append("settings \(str.isEmpty ? "set" : "append") target.source-map \((buildURL + "src").path) \(directoryURL.path)\n")
+             try str.write(toFile: lldbFile.path, atomically: true, encoding: .utf8)
+         }
+-        try FileManager.default.copyItem(at: buildURL + "config.h", to: prefix + "include/libavutil/config.h")
+-        try FileManager.default.copyItem(at: buildURL + "config.h", to: prefix + "include/libavcodec/config.h")
+-        try FileManager.default.copyItem(at: buildURL + "config.h", to: prefix + "include/libavformat/config.h")
+-        try FileManager.default.copyItem(at: buildURL + "src/libavutil/getenv_utf8.h", to: prefix + "include/libavutil/getenv_utf8.h")
+-        try FileManager.default.copyItem(at: buildURL + "src/libavutil/libm.h", to: prefix + "include/libavutil/libm.h")
+-        try FileManager.default.copyItem(at: buildURL + "src/libavutil/thread.h", to: prefix + "include/libavutil/thread.h")
+-        try FileManager.default.copyItem(at: buildURL + "src/libavutil/intmath.h", to: prefix + "include/libavutil/intmath.h")
+-        try FileManager.default.copyItem(at: buildURL + "src/libavutil/mem_internal.h", to: prefix + "include/libavutil/mem_internal.h")
+-        try FileManager.default.copyItem(at: buildURL + "src/libavutil/attributes_internal.h", to: prefix + "include/libavutil/attributes_internal.h")
+-        try FileManager.default.copyItem(at: buildURL + "src/libavcodec/mathops.h", to: prefix + "include/libavcodec/mathops.h")
+-        try FileManager.default.copyItem(at: buildURL + "src/libavformat/os_support.h", to: prefix + "include/libavformat/os_support.h")
+-        let internalPath = prefix + "include/libavutil/internal.h"
+-        try FileManager.default.copyItem(at: buildURL + "src/libavutil/internal.h", to: internalPath)
+-        if let data = FileManager.default.contents(atPath: internalPath.path), var str = String(data: data, encoding: .utf8) {
+-            str = str.replacingOccurrences(of: """
+-            #include "timer.h"
+-            """, with: """
+-            // #include "timer.h"
+-            """)
+-            str = str.replacingOccurrences(of: "kCVPixelBufferIOSurfaceOpenGLTextureCompatibilityKey", with: "kCVPixelBufferMetalCompatibilityKey")
+-            try str.write(toFile: internalPath.path, atomically: true, encoding: .utf8)
+-        }
+-        
+     }
+ 
+ 
+@@ -597,8 +559,8 @@ private class BuildFFMPEG: BaseBuild {
+             arguments.append("--enable-asm")
+         }
+         if platform == .macos, arch.executable {
+-            arguments.append("--enable-ffplay")
+-            arguments.append("--enable-sdl2")
++            arguments.append("--disable-programs")
++            arguments.append("--enable-filter=crop")
+             arguments.append("--enable-decoder=rawvideo")
+             arguments.append("--enable-filter=color")
+             arguments.append("--enable-filter=lut")
+@@ -609,7 +571,7 @@ private class BuildFFMPEG: BaseBuild {
+         //        if platform == .isimulator || platform == .tvsimulator {
+         //            arguments.append("--assert-level=1")
+         //        }
+-        var dependencyLibrary = [Library.gmp, .gnutls, .libfreetype, .libharfbuzz, .libfribidi, .libass, .vulkan, .libshaderc, .lcms2, .libplacebo, .libdav1d, .libuavs3d]
++        var dependencyLibrary = [Library.libfreetype, .libharfbuzz, .libfribidi, .libass, .lcms2, .libdav1d, .libuavs3d]
+         if BaseBuild.options.enableGPL {
+             dependencyLibrary += [.libsmbclient]
+         }
+@@ -650,12 +612,23 @@ private class BuildFFMPEG: BaseBuild {
+         "--disable-bzlib", "--disable-gray", "--disable-iconv", "--disable-linux-perf",
+         "--disable-shared", "--disable-small", "--disable-symver", "--disable-xlib",
+         "--enable-cross-compile", "--enable-libxml2",
+-        "--enable-optimizations", "--enable-pic", "--enable-runtime-cpudetect", "--enable-static", "--enable-thumb", "--enable-version3",
++        "--enable-optimizations", "--enable-pic", "--enable-runtime-cpudetect", "--enable-static", "--enable-thumb",
++        // LGPL 2.1 or later: no GPL, no version 3, no nonfree.
++        "--disable-gpl", "--disable-version3", "--disable-nonfree",
++        // No TLS or crypto libraries, including Apple's, which configure would otherwise pick up.
++        "--disable-gmp", "--disable-gnutls", "--disable-openssl", "--disable-mbedtls", "--disable-libtls",
++        "--disable-gcrypt", "--disable-securetransport",
++        // No Apache 2.0 code in FFmpeg. mpv uses MoltenVK, shaderc and libplacebo directly.
++        "--disable-vulkan", "--disable-libshaderc", "--disable-libglslang", "--disable-libplacebo",
++        // Host libraries that must not leak in.
++        "--disable-sdl2", "--disable-lzma", "--disable-libxcb",
++        // Leaves out crc.S, whose file header says GPL. See patches/ffmpeg/0001.
++        "--disable-arm-crc",
+         "--pkg-config-flags=--static",
+         // Documentation options:
+         "--disable-doc", "--disable-htmlpages", "--disable-manpages", "--disable-podpages", "--disable-txtpages",
+         // Component options:
+-        "--enable-avcodec", "--enable-avformat", "--enable-avutil", "--enable-network", "--enable-swresample", "--enable-swscale",
++        "--enable-avcodec", "--enable-avformat", "--enable-avutil", "--disable-network", "--enable-swresample", "--enable-swscale",
+         "--disable-devices", "--disable-outdevs", "--disable-indevs",
+         // ,"--disable-pthreads"
+         // ,"--disable-w32threads"
+@@ -682,7 +655,7 @@ private class BuildFFMPEG: BaseBuild {
+         "--enable-encoder=movtext", "--enable-encoder=mpeg4", "--enable-encoder=h264_videotoolbox",
+         "--enable-encoder=hevc_videotoolbox", "--enable-encoder=prores", "--enable-encoder=prores_videotoolbox",
+         // ./configure --list-protocols
+-        "--enable-protocols",
++        "--enable-protocols", "--disable-protocol=prompeg",
+         // ./configure --list-demuxers
+         // 用所有的demuxers的话，那avformat就会达到8MB了，指定的话，那就只要4MB。
+         "--disable-demuxers",
+@@ -695,7 +668,7 @@ private class BuildFFMPEG: BaseBuild {
+         "--enable-demuxer=hls", "--enable-demuxer=live_flv", "--enable-demuxer=loas", "--enable-demuxer=m4v",
+         // matroska=mkv,mka,mks,mk3d
+         "--enable-demuxer=matroska", "--enable-demuxer=mov", "--enable-demuxer=mp3", "--enable-demuxer=mpeg*",
+-        "--enable-demuxer=ogg", "--enable-demuxer=rm", "--enable-demuxer=rtsp", "--enable-demuxer=rtp",
++        "--enable-demuxer=ogg", "--enable-demuxer=rm",
+         "--enable-demuxer=srt", "--enable-demuxer=webvtt",
+         "--enable-demuxer=vc1", "--enable-demuxer=wav", "--enable-demuxer=webm_dash_manifest",
+         // ./configure --list-bsfs
+@@ -735,7 +708,7 @@ private class BuildFFMPEG: BaseBuild {
+         "--disable-filters",
+         "--enable-filter=aformat", "--enable-filter=amix", "--enable-filter=anull", "--enable-filter=aresample",
+         "--enable-filter=areverse", "--enable-filter=asetrate", "--enable-filter=atempo", "--enable-filter=atrim",
+-        "--enable-filter=bwdif", "--enable-filter=delogo",
++        "--enable-filter=bwdif",
+         "--enable-filter=equalizer", "--enable-filter=estdif",
+         "--enable-filter=firequalizer", "--enable-filter=format", "--enable-filter=fps",
+         "--enable-filter=hflip", "--enable-filter=hwdownload", "--enable-filter=hwmap", "--enable-filter=hwupload",
+@@ -748,10 +721,6 @@ private class BuildFFMPEG: BaseBuild {
+         "--enable-filter=vflip", "--enable-filter=volume",
+         "--enable-filter=w3fdif",
+         "--enable-filter=yadif",
+-        "--enable-filter=avgblur_vulkan", "--enable-filter=blend_vulkan", "--enable-filter=bwdif_vulkan",
+-        "--enable-filter=chromaber_vulkan", "--enable-filter=flip_vulkan", "--enable-filter=gblur_vulkan",
+-        "--enable-filter=hflip_vulkan", "--enable-filter=nlmeans_vulkan", "--enable-filter=overlay_vulkan",
+-        "--enable-filter=vflip_vulkan", "--enable-filter=xfade_vulkan",
+     ]
+ 
+ }

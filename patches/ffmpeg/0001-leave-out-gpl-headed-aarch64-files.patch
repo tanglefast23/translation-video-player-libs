@@ -1,0 +1,56 @@
+diff -ruN a/libavcodec/aarch64/Makefile b/libavcodec/aarch64/Makefile
+--- a/libavcodec/aarch64/Makefile	2026-12-23 11:09:11
++++ b/libavcodec/aarch64/Makefile	2026-12-23 11:09:26
+@@ -1,5 +1,6 @@
+ # subsystems
+-OBJS-$(CONFIG_AC3DSP)                   += aarch64/ac3dsp_init_aarch64.o
++# Modified for Translation Video Player, 2026-12-23: left out ac3dsp_init_aarch64.o
++# and ac3dsp_neon.o. Their n8.1.4 sources carry a GPL header; only AC-3 encoders use them.
+ OBJS-$(CONFIG_FDCTDSP)                  += aarch64/fdctdsp_init_aarch64.o
+ OBJS-$(CONFIG_FMTCONVERT)               += aarch64/fmtconvert_init.o
+ OBJS-$(CONFIG_H264CHROMA)               += aarch64/h264chroma_init_aarch64.o
+@@ -42,7 +43,6 @@
+ # subsystems
+ NEON-OBJS-$(CONFIG_AAC_DECODER)         += aarch64/sbrdsp_neon.o
+ NEON-OBJS-$(CONFIG_AAC_ENCODER)         += aarch64/aacencdsp_neon.o
+-NEON-OBJS-$(CONFIG_AC3DSP)              += aarch64/ac3dsp_neon.o
+ NEON-OBJS-$(CONFIG_FDCTDSP)             += aarch64/fdctdsp_neon.o
+ NEON-OBJS-$(CONFIG_FMTCONVERT)          += aarch64/fmtconvert_neon.o
+ NEON-OBJS-$(CONFIG_H264CHROMA)          += aarch64/h264cmc_neon.o
+diff -ruN a/libavcodec/ac3dsp.c b/libavcodec/ac3dsp.c
+--- a/libavcodec/ac3dsp.c	2026-12-23 11:09:08
++++ b/libavcodec/ac3dsp.c	2026-12-23 11:11:26
+@@ -2,6 +2,9 @@
+  * AC-3 DSP functions
+  * Copyright (c) 2011 Justin Ruggles
+  *
++ * Modified for Translation Video Player, 2026-12-23: do not call the aarch64
++ * setup, because its n8.1.4 source files carry a GPL header and are left out.
++ *
+  * This file is part of FFmpeg.
+  *
+  * FFmpeg is free software; you can redistribute it and/or
+@@ -389,9 +392,7 @@
+     c->downmix               = NULL;
+     c->downmix_fixed         = NULL;
+ 
+-#if ARCH_AARCH64
+-    ff_ac3dsp_init_aarch64(c);
+-#elif ARCH_ARM
++#if ARCH_ARM
+     ff_ac3dsp_init_arm(c);
+ #elif ARCH_X86 && HAVE_X86ASM
+     ff_ac3dsp_init_x86(c);
+diff -ruN a/libavutil/aarch64/Makefile b/libavutil/aarch64/Makefile
+--- a/libavutil/aarch64/Makefile	2026-12-23 11:08:59
++++ b/libavutil/aarch64/Makefile	2026-12-23 11:09:26
+@@ -2,7 +2,8 @@
+         aarch64/float_dsp_init.o                                      \
+         aarch64/tx_float_init.o                                       \
+ 
+-ARMV8-OBJS += aarch64/crc.o
++# Modified for Translation Video Player, 2026-12-23: left out crc.o, whose n8.1.4
++# source carries a GPL header. Configure with --disable-arm-crc to use the C code.
+ 
+ NEON-OBJS += aarch64/float_dsp_neon.o                                 \
+              aarch64/tx_float_neon.o                                  \

@@ -1,0 +1,8 @@
+GNU FriBidi 1.0.16
+Licence: LGPL 2.1 or later
+
+Copyright (C) 1999, 2000, 2017, 2018, 2019 Dov Grobgeld
+Copyright (C) 2001, 2002, 2004, 2005 Behdad Esfahbod
+Copyright (C) 2004 Sharif FarsiWeb, Inc.
+
+The full LGPL 2.1 text is in LGPL-2.1.txt.

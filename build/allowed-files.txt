@@ -1,0 +1,187 @@
+# Files the compiler reads that carry no LGPL 2.x header, and why each is allowed.
+# verify.py fails on any file that has no LGPL 2.x header and is not listed here.
+# kind  path  reason
+ffmpeg libavcodec/aarch64/fdctdsp_neon.S zlib licence
+ffmpeg libavcodec/faandct.c ISC licence
+ffmpeg libavcodec/jfdctfst.c Independent JPEG Group licence, credit needed
+ffmpeg libavcodec/jfdctint_template.c Independent JPEG Group licence, credit needed
+ffmpeg libavcodec/jrevdct.c Independent JPEG Group licence, credit needed
+ffmpeg libavcodec/texturedsp.c MIT licence
+ffmpeg libavformat/oggdec.c MIT licence
+ffmpeg libavformat/oggdec.h MIT licence
+ffmpeg libavformat/oggparseogm.c MIT licence
+ffmpeg libavformat/oggparsespeex.c MIT licence
+ffmpeg libavformat/oggparsetheora.c MIT licence
+ffmpeg libavformat/oggparsevorbis.c MIT licence
+ffmpeg libavutil/adler32.c zlib licence
+ffmpeg libavutil/avsscanf.c MIT licence
+mpv TOOLS/osxbundle/mpv.app/Contents/Resources/icon.icns mpv project file without its own header
+mpv audio/aframe.h no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv audio/filter/af_drop.c no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv audio/filter/af_scaletempo2.c no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv audio/filter/af_scaletempo2_internals.c no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv audio/filter/af_scaletempo2_internals.h BSD licence
+mpv common/av_log.h no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv common/global.h no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv common/msg_control.h no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv common/recorder.h no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv common/stats.c no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv common/stats.h no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv common/tags.h no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv common/version.h.in no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv demux/cache.h no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv demux/timeline.c no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv demux/timeline.h no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv etc/builtin.conf mpv project file without its own header
+mpv etc/input.conf mpv project file without its own header
+mpv etc/mpv-icon-8bit-128x128.png mpv project file without its own header
+mpv etc/mpv-icon-8bit-16x16.png mpv project file without its own header
+mpv etc/mpv-icon-8bit-32x32.png mpv project file without its own header
+mpv etc/mpv-icon-8bit-64x64.png mpv project file without its own header
+mpv filters/f_async_queue.c no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv filters/f_async_queue.h no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv filters/f_auto_filters.c no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv filters/f_auto_filters.h no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv filters/f_autoconvert.c no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv filters/f_autoconvert.h no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv filters/f_demux_in.c no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv filters/f_demux_in.h no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv filters/f_hwtransfer.c no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv filters/f_hwtransfer.h no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv filters/f_lavfi.h no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv filters/f_output_chain.c no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv filters/f_output_chain.h no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv filters/f_swresample.h no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv filters/f_swscale.h no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv filters/f_utils.c no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv filters/f_utils.h no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv filters/filter.c no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv filters/filter.h no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv filters/filter_internal.h no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv filters/frame.c no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv filters/frame.h no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv filters/user_filters.c no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv filters/user_filters.h no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv include/mpv/client.h ISC licence; its text only mentions that a default mpv build is GPL
+mpv include/mpv/render.h ISC licence
+mpv include/mpv/render_gl.h ISC licence
+mpv include/mpv/stream_cb.h ISC licence
+mpv misc/charset_conv.h no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv misc/codepoint_width.h no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv misc/ctype.h no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv misc/dispatch.h no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv misc/linked_list.h no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv misc/node.c no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv misc/node.h no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv misc/rendezvous.c no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv misc/rendezvous.h no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv misc/thread_pool.c ISC licence
+mpv misc/thread_pool.h no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv misc/thread_tools.c ISC licence
+mpv misc/thread_tools.h no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv mpv_talloc.h no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv options/m_config.h no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv options/options.h no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv osdep/compiler.h no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv osdep/endian.h no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv osdep/main-fn.h no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv osdep/path.h no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv osdep/poll_wrapper.h no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv osdep/threads.h no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv osdep/timer-darwin.c MIT licence
+mpv player/client.c ISC licence
+mpv player/client.h no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv player/javascript/defaults.js no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv player/lua/assdraw.lua no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv player/lua/auto_profiles.lua no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv player/lua/console.lua ISC licence
+mpv player/lua/defaults.lua no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv player/lua/fzy.lua MIT licence
+mpv player/lua/options.lua no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv player/lua/osc.lua no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv player/lua/stats.lua no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv player/lua/ytdl_hook.lua no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv stream/stream_cb.c no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv stream/stream_edl.c no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv sub/dec_sub.h no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv sub/draw_bmp.h no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv sub/filter_regex.c no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv sub/img_convert.h no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv sub/osd_font.otf mpv project file without its own header
+mpv sub/osd_state.h no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv sub/sd.h no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv ta/ta.c ISC licence
+mpv ta/ta.h ISC licence
+mpv ta/ta_talloc.c ISC licence
+mpv ta/ta_talloc.h ISC licence
+mpv ta/ta_utils.c ISC licence
+mpv video/filter/refqueue.h no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv video/hwdec.c no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv video/hwdec.h no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv video/image_loader.c no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv video/image_loader.h no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv video/mp_image_pool.h no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv video/out/bitmap_packer.h no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv video/out/dither.h no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv video/out/dr_helper.c no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv video/out/dr_helper.h no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv video/out/gpu/context.h no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv video/out/gpu/hwdec.h no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv video/out/gpu/lcms.h no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv video/out/gpu/libmpv_gpu.c no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv video/out/gpu/libmpv_gpu.h no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv video/out/gpu/osd.h no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv video/out/gpu/ra.c no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv video/out/gpu/ra.h no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv video/out/gpu/shader_cache.c no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv video/out/gpu/shader_cache.h no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv video/out/gpu/spirv.c no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv video/out/gpu/spirv.h no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv video/out/gpu/utils.c no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv video/out/gpu/utils.h no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv video/out/libmpv.h no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv video/out/libmpv_sw.c no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv video/out/opengl/context.h no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv video/out/opengl/formats.c no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv video/out/opengl/formats.h no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv video/out/opengl/libmpv_gl.c no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv video/out/opengl/ra_gl.c no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv video/out/opengl/ra_gl.h no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv video/out/placebo/ra_pl.c no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv video/out/placebo/ra_pl.h no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv video/out/placebo/utils.c no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv video/out/placebo/utils.h no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv video/out/vo_libmpv.c no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv video/out/vulkan/common.h no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv video/out/vulkan/context.h no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv video/out/vulkan/utils.c no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv video/out/vulkan/utils.h no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv video/out/win_state.h no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv video/repack.h no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+mpv video/sws_utils.h no licence header; mpv's Copyright file says such files are usually LGPL 2.1 or later
+object swift.o Built from mpv's own Swift files, which are in the build's input list
+generated FFmpeg/config.h written by FFmpeg's configure
+generated FFmpeg/config_components.h written by FFmpeg's configure
+generated FFmpeg/lib*_list.c written by FFmpeg's configure: names of the included parts
+generated FFmpeg/libavutil/avconfig.h written by FFmpeg's configure
+generated FFmpeg/libavutil/ffversion.h written by FFmpeg's build: version text
+generated libmpv/config.h written by mpv's build
+generated libmpv/common/version.h written by mpv's build: version text
+generated libmpv/ebml_defs.inc written by mpv's TOOLS/matroska.py
+generated libmpv/ebml_types.h written by mpv's TOOLS/matroska.py
+generated libmpv/osdep/mac/swift.h written by Apple's Swift compiler
+generated libmpv/osdep/mac/swift.swiftmodule written by Apple's Swift compiler
+generated libmpv/etc/*.inc a copy of the mpv file of the same name
+generated libmpv/player/*.inc a copy of the mpv file of the same name
+generated libmpv/sub/osd_font.otf.inc a copy of the mpv file of the same name
+generated libmpv/TOOLS/osxbundle/icon.icns.inc a copy of the mpv file of the same name
+header FFmpeg/include/libavutil/avconfig.h written by FFmpeg's configure
+header FFmpeg/include/libavutil/ffversion.h version text
+header lcms2/include/lcms2.h Little CMS, MIT licence
+header libass/include/ass/*.h libass, ISC licence
+header libdav1d/include/dav1d/*.h dav1d, BSD 2-clause licence
+header libluajit/include/luajit-2.1/*.h LuaJIT, MIT licence
+header libuavs3d/include/uavs3d.h uavs3d, BSD 3-clause licence
+header libuchardet/include/uchardet/uchardet.h uchardet, your choice of MPL 1.1, GPL 2 or LGPL 2.1; we use LGPL 2.1
+header vulkan/include/vk_video/*.h Vulkan headers, Apache 2.0 or MIT licence
+header vulkan/include/vulkan/*.h Vulkan headers, Apache 2.0 or MIT licence

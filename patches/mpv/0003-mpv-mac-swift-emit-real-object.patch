@@ -1,0 +1,17 @@
+diff --git a/osdep/mac/meson.build b/osdep/mac/meson.build
+index 1660528..3fb11fd 100644
+--- a/osdep/mac/meson.build
++++ b/osdep/mac/meson.build
+@@ -1,8 +1,11 @@
++# Modified 2026-12-23 for Translation Video Player: emit a real object file, so
++# that a static libmpv does not end up with an archive nested in it.
++
+ # custom swift targets
+ bridge = join_paths(source_root, 'osdep/mac/app_bridge_objc.h')
+ module = join_paths(build_root, 'osdep/mac/swift.swiftmodule')
+ 
+-swift_flags = ['-c', '-emit-library', '-static', '-sdk', macos_sdk_path,
++swift_flags = ['-c', '-wmo', '-static', '-sdk', macos_sdk_path,
+                '-emit-objc-header', '-parse-as-library']
+ 
+ # fallback to old swift frontend build

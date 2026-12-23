@@ -1,0 +1,242 @@
+diff --git a/meson.build b/meson.build
+index fb10be5..84acd50 100644
+--- a/meson.build
++++ b/meson.build
+@@ -1,3 +1,5 @@
++# Modified 2026-12-23 for Translation Video Player: add moltenvk.
++
+ project('mpv',
+         'c',
+         license: ['GPL2+', 'LGPL2.1+'],
+@@ -1330,6 +1332,16 @@ if features['vulkan'] and features['x11']
+      sources += files('video/out/vulkan/context_xlib.c')
+ endif
+ 
++moltenvk = dependency('appleframeworks', modules: ['QuartzCore'],
++                      required: get_option('moltenvk').require(
++                          darwin and features['vulkan'],
++                          error_message: 'not an Apple system or vulkan was not found!'))
++features += {'moltenvk': moltenvk.found()}
++if features['moltenvk']
++    dependencies += moltenvk
++    sources += files('video/out/vulkan/context_metal_layer.m')
++endif
++
+ features += {'vk-khr-display': vulkan.type_name() == 'internal' or
+                                cc.has_function('vkCreateDisplayPlaneSurfaceKHR', prefix: '#include <vulkan/vulkan_core.h>',
+                                                dependencies: [vulkan])}
+diff --git a/meson.options b/meson.options
+index 52782f7..5aef8b7 100644
+--- a/meson.options
++++ b/meson.options
+@@ -1,3 +1,5 @@
++# Modified 2026-12-23 for Translation Video Player: add moltenvk.
++
+ # booleans
+ option('gpl', type: 'boolean', value: true, description: 'GPL (version 2 or later) build')
+ option('cplayer', type: 'boolean', value: true, description: 'mpv CLI player')
+@@ -78,6 +80,7 @@ option('gl-win32', type: 'feature', value: 'auto', description: 'OpenGL Win32 ba
+ option('gl-x11', type: 'feature', value: 'disabled', description: 'OpenGL X11/GLX (deprecated/legacy)')
+ option('sdl2-video', type: 'feature', value: 'disabled', description: 'SDL2 video output')
+ option('shaderc', type: 'feature', value: 'auto', description: 'libshaderc SPIR-V compiler')
++option('moltenvk', type: 'feature', value: 'auto', description: 'Vulkan rendering to a CAMetalLayer')
+ option('sixel', type: 'feature', value:'auto', description: 'Sixel video output')
+ option('spirv-cross', type: 'feature', value: 'auto', description: 'SPIRV-Cross SPIR-V shader converter')
+ option('plain-gl', type: 'feature', value: 'auto', description: 'OpenGL without platform-specific code (e.g. for libmpv)')
+diff --git a/video/out/gpu/context.c b/video/out/gpu/context.c
+index 60c0641..ace5510 100644
+--- a/video/out/gpu/context.c
++++ b/video/out/gpu/context.c
+@@ -15,6 +15,8 @@
+  * License along with mpv.  If not, see <http://www.gnu.org/licenses/>.
+  */
+ 
++// Modified 2026-12-23 for Translation Video Player: add the moltenvk context.
++
+ #include <stddef.h>
+ #include <stdlib.h>
+ #include <stdio.h>
+@@ -50,6 +52,7 @@ extern const struct ra_ctx_fns ra_ctx_vulkan_xlib;
+ extern const struct ra_ctx_fns ra_ctx_vulkan_android;
+ extern const struct ra_ctx_fns ra_ctx_vulkan_display;
+ extern const struct ra_ctx_fns ra_ctx_vulkan_mac;
++extern const struct ra_ctx_fns ra_ctx_vulkan_metal_layer;
+ 
+ /* Direct3D 11 */
+ extern const struct ra_ctx_fns ra_ctx_d3d11;
+@@ -129,6 +132,9 @@ static const struct ra_ctx_fns *const contexts[] = {
+ #if HAVE_ANDROID
+     &ra_ctx_vulkan_android,
+ #endif
++#if HAVE_MOLTENVK
++    &ra_ctx_vulkan_metal_layer,
++#endif
+ #if HAVE_VK_KHR_DISPLAY
+     &ra_ctx_vulkan_display,
+ #endif
+diff --git a/video/out/vulkan/common.h b/video/out/vulkan/common.h
+index e75cb22..0ae44ce 100644
+--- a/video/out/vulkan/common.h
++++ b/video/out/vulkan/common.h
+@@ -1,3 +1,6 @@
++// Modified 2026-12-23 for Translation Video Player: enable the
++// Metal surface API for the moltenvk context.
++
+ #pragma once
+ 
+ #include <stdlib.h>
+@@ -22,7 +25,7 @@
+ #if HAVE_WIN32_DESKTOP
+ #define VK_USE_PLATFORM_WIN32_KHR
+ #endif
+-#if HAVE_COCOA
++#if HAVE_COCOA || HAVE_MOLTENVK
+ #define VK_USE_PLATFORM_METAL_EXT
+ #endif
+ 
+diff --git a/video/out/vulkan/context_metal_layer.m b/video/out/vulkan/context_metal_layer.m
+new file mode 100644
+index 0000000..66d0b65
+--- /dev/null
++++ b/video/out/vulkan/context_metal_layer.m
+@@ -0,0 +1,140 @@
++/*
++ * This file is part of mpv.
++ *
++ * mpv is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU Lesser General Public
++ * License as published by the Free Software Foundation; either
++ * version 2.1 of the License, or (at your option) any later version.
++ *
++ * mpv is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU Lesser General Public License for more details.
++ *
++ * You should have received a copy of the GNU Lesser General Public
++ * License along with mpv.  If not, see <http://www.gnu.org/licenses/>.
++ */
++
++// Modified 2026-12-23 for Translation Video Player: new file, Vulkan context
++// that renders to a CAMetalLayer owned by the embedding application.
++
++#import <QuartzCore/QuartzCore.h>
++
++#include "options/options.h"
++#include "video/out/gpu/context.h"
++
++#include "common.h"
++#include "context.h"
++#include "utils.h"
++
++struct priv {
++    struct mpvk_ctx vk;
++    CAMetalLayer *layer;
++    CGSize size; // drawableSize the swapchain was last resized to
++};
++
++static void metal_layer_uninit(struct ra_ctx *ctx)
++{
++    struct priv *p = ctx->priv;
++
++    ra_vk_ctx_uninit(ctx);
++    mpvk_uninit(&p->vk);
++    [p->layer release];
++    p->layer = nil;
++}
++
++static bool metal_layer_init(struct ra_ctx *ctx)
++{
++    struct priv *p = ctx->priv = talloc_zero(ctx, struct priv);
++    struct mpvk_ctx *vk = &p->vk;
++    int msgl = ctx->opts.probing ? MSGL_V : MSGL_ERR;
++
++    int64_t wid = ctx->vo->opts->WinID;
++    if (wid == 0 || wid == -1) {
++        MP_MSG(ctx, msgl, "No CAMetalLayer was set with --wid\n");
++        goto error;
++    }
++
++    id layer = (id)(intptr_t)wid;
++    if (![layer isKindOfClass:[CAMetalLayer class]]) {
++        MP_MSG(ctx, msgl, "The object set with --wid is not a CAMetalLayer\n");
++        goto error;
++    }
++    p->layer = [layer retain];
++
++    if (!mpvk_init(vk, ctx, VK_EXT_METAL_SURFACE_EXTENSION_NAME))
++        goto error;
++
++    VkMetalSurfaceCreateInfoEXT info = {
++        .sType = VK_STRUCTURE_TYPE_METAL_SURFACE_CREATE_INFO_EXT,
++        .pLayer = p->layer,
++    };
++
++    struct ra_ctx_params params = {0};
++
++    VkInstance inst = vk->vkinst->instance;
++    VkResult res = vkCreateMetalSurfaceEXT(inst, &info, NULL, &vk->surface);
++    if (res != VK_SUCCESS) {
++        MP_MSG(ctx, msgl, "Failed creating metal surface\n");
++        goto error;
++    }
++
++    if (!ra_vk_ctx_init(ctx, vk, params, VK_PRESENT_MODE_FIFO_KHR))
++        goto error;
++
++    return true;
++error:
++    metal_layer_uninit(ctx);
++    return false;
++}
++
++static bool resize(struct ra_ctx *ctx, CGSize size)
++{
++    struct priv *p = ctx->priv;
++
++    // The layer has no size before its first layout.
++    if (size.width < 1 || size.height < 1)
++        return false;
++
++    if (!ra_vk_ctx_resize(ctx, (int)size.width, (int)size.height))
++        return false;
++
++    p->size = size;
++    return true;
++}
++
++static bool metal_layer_reconfig(struct ra_ctx *ctx)
++{
++    struct priv *p = ctx->priv;
++
++    // If this fails, make metal_layer_control() try again, even if the layer
++    // still has the same size.
++    if (!resize(ctx, p->layer.drawableSize))
++        p->size = (CGSize){0};
++    return true;
++}
++
++static int metal_layer_control(struct ra_ctx *ctx, int *events, int request, void *arg)
++{
++    struct priv *p = ctx->priv;
++
++    if (request != VOCTRL_CHECK_EVENTS)
++        return VO_NOTIMPL;
++
++    // There is no window to send resize events, so compare the size instead.
++    CGSize size = p->layer.drawableSize;
++    if (!CGSizeEqualToSize(size, p->size) && resize(ctx, size))
++        *events |= VO_EVENT_RESIZE;
++
++    return VO_TRUE;
++}
++
++const struct ra_ctx_fns ra_ctx_vulkan_metal_layer = {
++    .type           = "vulkan",
++    .name           = "moltenvk",
++    .description    = "CAMetalLayer/Vulkan (via MoltenVK)",
++    .reconfig       = metal_layer_reconfig,
++    .control        = metal_layer_control,
++    .init           = metal_layer_init,
++    .uninit         = metal_layer_uninit,
++};

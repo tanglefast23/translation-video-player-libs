@@ -1,0 +1,21 @@
+libbluray with libudfread 1.4.0
+Licence: LGPL 2.1 or later
+
+libbluray:
+
+Copyright (C) 2009-2010 Obliter0n
+Copyright (C) 2009-2010 John Stebbins
+Copyright (C) 2010 hpi1
+Copyright (C) 2010 William Hahne
+Copyright (C) 2010 fraxinas
+Copyright (C) 2010-2019 Petri Hintukainen
+Copyright (C) 2012 libbluray
+Copyright (C) 2013-2015 VideoLAN
+
+libudfread:
+
+Copyright (C) 2014-2017 VLC authors and VideoLAN
+Copyright (C) 2010 hpi1
+Author: Petri Hintukainen
+
+The full LGPL 2.1 text is in LGPL-2.1.txt.
